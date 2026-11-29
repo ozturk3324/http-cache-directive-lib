@@ -26,3 +26,10 @@ The trade-off is that parsing is lenient rather than strict. A malformed element
 ## The awkward edge
 
 Directive names are lower-cased, but values are not. `MAX-AGE=60` and `max-age=60` are the same directive; `private="Set-Cookie"` is not the same value as `private="set-cookie"`, and this library does not try to make them so. When the same directive appears more than once, `get` returns the first occurrence and `get_all` returns every occurrence in header order.
+
+## Design notes
+
+The window stores values eagerly rather than keeping running aggregates. Running
+sums drift with floating point over long streams, and recomputing from a small
+buffer is cheap enough that the drift is not worth the speed.
+
